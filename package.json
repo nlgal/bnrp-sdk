@@ -1,0 +1,29 @@
+{
+  "name": "@btcnative/bnrp-sdk",
+  "version": "0.1.0",
+  "description": "Vanilla JS component SDK for Bitcoin Name Resolution Protocol (BNRP)",
+  "main": "dist/bnrp-sdk.js",
+  "style": "dist/bnrp-sdk.css",
+  "files": [
+    "dist/",
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node build.js"
+  },
+  "keywords": [
+    "bitcoin",
+    "bnrp",
+    "naming",
+    "ordinals",
+    "btc",
+    "web3"
+  ],
+  "author": "BTCNative",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/btcnative/bnrp-sdk"
+  }
+}

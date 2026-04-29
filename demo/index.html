@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNRP SDK — Component Demo</title>
+  <link rel="stylesheet" href="../dist/bnrp-sdk.css" />
+  <style>
+    /* ---- Demo page shell (not part of SDK) ---- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #FF8A00;
+      --gold: #FFB100;
+      --bg: #0A0A0A;
+      --surface: #111111;
+      --border: #1E1E1E;
+      --text: #F0F0F0;
+      --muted: #666666;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --mono: 'SF Mono', 'Fira Code', Consolas, monospace;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---- Top nav ---- */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 10, 10, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      height: 56px;
+      gap: 20px;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .nav-logo-mark {
+      width: 28px;
+      height: 28px;
+    }
+
+    .nav-logo-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .nav-version {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+      background: #1A1A1A;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 8px;
+    }
+
+    .nav-links {
+      margin-left: auto;
+      display: flex;
+      gap: 4px;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 4px 12px;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+      background: #1A1A1A;
+    }
+
+    /* ---- Hero ---- */
+    .hero {
+      text-align: center;
+      padding: 80px 32px 64px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--orange);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 20px;
+      background: rgba(255, 138, 0, 0.1);
+      border: 1px solid rgba(255, 138, 0, 0.25);
+      border-radius: 20px;
+      padding: 4px 14px;
+    }
+
+    .hero-title {
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, #FF8A00 0%, #FFB100 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    .hero-badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #111;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 14px;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--orange);
+    }
+
+    /* ---- Sections ---- */
+    .demo-section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 32px 80px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-num {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 138, 0, 0.12);
+      border: 1px solid rgba(255, 138, 0, 0.25);
+      color: var(--orange);
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .section-info h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .section-info p {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 540px;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .demo-grid.single {
+      grid-template-columns: 1fr;
+      max-width: 600px;
+    }
+
+    .demo-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .code-block {
+      background: #0E0E0E;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #111;
+    }
+
+    .code-file {
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+
+    .code-tag {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(255, 138, 0, 0.1);
+      color: var(--orange);
+      border: 1px solid rgba(255, 138, 0, 0.2);
+      border-radius: 4px;
+      padding: 1px 7px;
+    }
+
+    pre.code-content {
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #999;
+      line-height: 1.7;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .kw { color: #FF8A00; }
+    .str { color: #FFB100; }
+    .fn { color: #A0C4FF; }
+    .cm { color: #444; }
+
+    .component-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+
+    /* ---- Divider ---- */
+    .demo-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 32px;
+    }
+
+    /* ---- Resolve bar ---- */
+    .resolve-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .resolve-input {
+      flex: 1;
+      background: #111;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 14px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      max-width: 320px;
+    }
+
+    .resolve-input:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255, 138, 0, 0.2);
+    }
+
+    .resolve-btn {
+      background: var(--orange);
+      color: #0D0D0D;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .resolve-btn:hover {
+      background: #FF9A20;
+    }
+
+    /* ---- Footer ---- */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    footer a {
+      color: var(--orange);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 768px) {
+      .demo-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding: 48px 20px 40px;
+      }
+
+      .demo-section {
+        padding: 0 16px 48px;
+      }
+
+      .section-header {
+        flex-direction: column;
+      }
+
+      .resolve-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .resolve-input {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <a href="#" class="nav-logo">
+    <svg class="nav-logo-mark" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="28" height="28" rx="7" fill="#FF8A00"/>
+      <path d="M6.5 8.5h5c2 0 3.2.9 3.2 2.5 0 .9-.5 1.7-1.3 2 1.1.4 1.8 1.2 1.8 2.3 0 1.8-1.3 2.8-3.5 2.8H6.5V8.5zm2 3.9h2.7c.9 0 1.4-.4 1.4-1.2 0-.8-.5-1.2-1.4-1.2H8.5v2.4zm0 4h3c1.1 0 1.7-.5 1.7-1.4s-.6-1.4-1.7-1.4H8.5v2.8zM18 8.5h2l3.8 6.2V8.5H25.5v9.5H23.5l-3.8-7V18H18V8.5z" fill="#0D0D0D"/>
+    </svg>
+    <span class="nav-logo-text">BNRP SDK</span>
+  </a>
+  <span class="nav-version">v0.1.0</span>
+  <nav class="nav-links">
+    <a href="#profile-editor" class="nav-link">Profile Editor</a>
+    <a href="#subname-mint" class="nav-link">Subname Mint</a>
+    <a href="#resolver" class="nav-link">Resolver</a>
+    <a href="https://api.bnrp.name/v1/" class="nav-link" target="_blank" rel="noopener">API ↗</a>
+  </nav>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <span class="hero-eyebrow">Bitcoin Name Resolution Protocol</span>
+  <h1 class="hero-title">
+    BNRP <span>Component SDK</span>
+  </h1>
+  <p class="hero-sub">
+    Drop-in vanilla JS components for BNRP name resolution, profile editing,
+    and subname minting. No frameworks. No dependencies. Script-tag ready.
+  </p>
+  <div class="hero-badges">
+    <span class="badge"><span class="badge-dot"></span>Vanilla JS</span>
+    <span class="badge"><span class="badge-dot"></span>No dependencies</span>
+    <span class="badge"><span class="badge-dot"></span>Bitcoin-native</span>
+    <span class="badge"><span class="badge-dot"></span>Script tag ready</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 1 — Profile Editor
+     ============================================================ -->
+<div class="demo-divider"></div>
+<section class="demo-section" id="profile-editor" style="padding-top: 60px">
+  <div class="section-header">
+    <span class="section-num">1</span>
+    <div class="section-info">
+      <h2>BnrpProfileEditor</h2>
+      <p>
+        Edit your BNRP profile record. Auto-loads existing on-chain data, then
+        generates a <code>text/plain</code> JSON payload ready to inscribe via any
+        Ordinals wallet.
+      </p>
+    </div>
+  </div>
+
+  <div class="demo-grid">
+    <!-- Component -->
+    <div class="demo-pane">
+      <div class="component-label">Live Component</div>
+      <div id="demo-editor"></div>
+    </div>
+
+    <!-- Code -->
+    <div class="demo-pane">
+      <div class="component-label">Usage</div>
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-file">demo.js</span>
+          <span class="code-tag">JavaScript</span>
+        </div>
+        <pre class="code-content"><span class="cm">// Include SDK in your page:</span>
+<span class="kw">&lt;link</span> rel=<span class="str">"stylesheet"</span> href=<span class="str">"bnrp-sdk.css"</span><span class="kw">/&gt;</span>
+<span class="kw">&lt;script</span> src=<span class="str">"bnrp-sdk.js"</span><span class="kw">&gt;&lt;/script&gt;</span>
+
+<span class="cm">// Instantiate:</span>
+<span class="kw">const</span> editor = <span class="kw">new</span> <span class="fn">BnrpProfileEditor</span>(<span class="str">'#editor'</span>, {
+  name: <span class="str">'trump.btc'</span>,
+  <span class="fn">onSave</span>: (record) =&gt; {
+    <span class="cm">// record = JSON ready to inscribe</span>
+    console.<span class="fn">log</span>(record);
+  }
+});
+
+<span class="cm">// Output JSON structure:</span>
+{
+  <span class="str">"p"</span>: <span class="str">"bnrp"</span>,
+  <span class="str">"op"</span>: <span class="str">"routing"</span>,
+  <span class="str">"name"</span>: <span class="str">"trump.btc"</span>,
+  <span class="str">"btc_taproot"</span>: <span class="str">"bc1p…"</span>,
+  <span class="str">"profile"</span>: {
+    <span class="str">"avatar"</span>: <span class="str">"ord://…"</span>,
+    <span class="str">"bio"</span>: <span class="str">"…"</span>,
+    <span class="str">"url"</span>: <span class="str">"…"</span>,
+    <span class="str">"twitter"</span>: <span class="str">"…"</span>
+  },
+  <span class="str">"messaging"</span>: { <span class="str">"xmtp"</span>: <span class="str">"0x…"</span> }
+}</pre>
+      </div>
+
+      <div class="code-block" style="margin-top: 16px">
+        <div class="code-block-header">
+          <span class="code-file">API Methods</span>
+          <span class="code-tag">Reference</span>
+        </div>
+        <pre class="code-content"><span class="cm">// Update name & reload existing data:</span>
+editor.<span class="fn">setName</span>(<span class="str">'satoshi.btc'</span>);
+
+<span class="cm">// Get current record without saving:</span>
+<span class="kw">const</span> rec = editor.<span class="fn">getRecord</span>();</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 2 — Subname Mint
+     ============================================================ -->
+<div class="demo-divider"></div>
+<section class="demo-section" id="subname-mint" style="padding-top: 60px">
+  <div class="section-header">
+    <span class="section-num">2</span>
+    <div class="section-info">
+      <h2>BnrpSubnameMintForm</h2>
+      <p>
+        Issue subnames under a parent BNRP name. Live preview of the full subname,
+        label validation, optional owner address and profile fields.
+      </p>
+    </div>
+  </div>
+
+  <div class="demo-grid">
+    <div class="demo-pane">
+      <div class="component-label">Live Component</div>
+      <div id="demo-mint"></div>
+    </div>
+
+    <div class="demo-pane">
+      <div class="component-label">Usage</div>
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-file">demo.js</span>
+          <span class="code-tag">JavaScript</span>
+        </div>
+        <pre class="code-content"><span class="kw">const</span> form = <span class="kw">new</span> <span class="fn">BnrpSubnameMintForm</span>(<span class="str">'#mint'</span>, {
+  parentName: <span class="str">'monkes.btc'</span>,
+  <span class="fn">onMint</span>: (subname, record) =&gt; {
+    console.<span class="fn">log</span>(subname, record);
+  }
+});
+
+<span class="cm">// Output JSON structure:</span>
+{
+  <span class="str">"p"</span>: <span class="str">"bnrp"</span>,
+  <span class="str">"op"</span>: <span class="str">"subname"</span>,
+  <span class="str">"name"</span>: <span class="str">"valhalla.monkes.btc"</span>,
+  <span class="str">"parent"</span>: <span class="str">"monkes.btc"</span>,
+  <span class="str">"btc_taproot"</span>: <span class="str">"bc1p…"</span>,
+  <span class="str">"profile"</span>: {
+    <span class="str">"avatar"</span>: <span class="str">"ord://…"</span>,
+    <span class="str">"bio"</span>: <span class="str">"…"</span>
+  }
+}
+
+<span class="cm">// Valid label format:</span>
+<span class="cm">// ✓ valhalla, my-name, abc123</span>
+<span class="cm">// ✗ -start, end-, has space</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 3 — Resolver
+     ============================================================ -->
+<div class="demo-divider"></div>
+<section class="demo-section" id="resolver" style="padding-top: 60px">
+  <div class="section-header">
+    <span class="section-num">3</span>
+    <div class="section-info">
+      <h2>BnrpResolver</h2>
+      <p>
+        A display card that resolves any BNRP name and renders the owner address,
+        profile, social links, and addresses with one-click copy.
+      </p>
+    </div>
+  </div>
+
+  <!-- Interactive resolve bar -->
+  <div class="resolve-bar">
+    <input
+      type="text"
+      class="resolve-input"
+      id="demo-resolve-input"
+      placeholder="e.g. trump.btc, satoshi.sats"
+      value="trump.btc"
+    />
+    <button class="resolve-btn" id="demo-resolve-btn">Resolve →</button>
+  </div>
+
+  <div class="demo-grid">
+    <div class="demo-pane">
+      <div class="component-label">Live Component</div>
+      <div id="demo-resolver"></div>
+    </div>
+
+    <div class="demo-pane">
+      <div class="component-label">Usage</div>
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-file">demo.js</span>
+          <span class="code-tag">JavaScript</span>
+        </div>
+        <pre class="code-content"><span class="cm">// Basic:</span>
+<span class="kw">new</span> <span class="fn">BnrpResolver</span>(<span class="str">'#resolve'</span>, {
+  name: <span class="str">'trump.btc'</span>
+});
+
+<span class="cm">// With options:</span>
+<span class="kw">const</span> r = <span class="kw">new</span> <span class="fn">BnrpResolver</span>(<span class="str">'#resolve'</span>, {
+  name: <span class="str">'trump.btc'</span>,
+  showAddresses: <span class="kw">true</span>,
+  showMessaging: <span class="kw">true</span>,
+});
+
+<span class="cm">// Re-resolve a different name:</span>
+r.<span class="fn">resolve</span>(<span class="str">'satoshi.sats'</span>);
+
+<span class="cm">// Access raw data:</span>
+<span class="kw">const</span> data = r.<span class="fn">getData</span>();
+<span class="cm">// → { found, owner, inscription_id,</span>
+<span class="cm">//     addresses, profile, messaging }</span></pre>
+      </div>
+
+      <div class="code-block" style="margin-top: 16px">
+        <div class="code-block-header">
+          <span class="code-file">API endpoint</span>
+          <span class="code-tag">Reference</span>
+        </div>
+        <pre class="code-content"><span class="cm">GET</span> <span class="str">https://api.bnrp.name/v1/resolve/{name}</span>
+
+<span class="cm">Response:</span>
+{
+  found: <span class="kw">true</span>,
+  owner: <span class="str">"bc1p…"</span>,
+  inscription_id: <span class="str">"abc…i0"</span>,
+  addresses: {
+    btc_taproot: <span class="str">"bc1p…"</span>,
+    btc_segwit: <span class="str">"bc1q…"</span>,
+    eth: <span class="str">"0x…"</span>
+  },
+  profile: {
+    avatar: <span class="str">"ord://…"</span>,
+    bio: <span class="str">"…"</span>,
+    url: <span class="str">"…"</span>,
+    twitter: <span class="str">"…"</span>
+  },
+  messaging: { xmtp: <span class="str">"0x…"</span> }
+}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     INSTALL SNIPPET
+     ============================================================ -->
+<div class="demo-divider"></div>
+<section class="demo-section" style="padding-top: 60px; max-width: 800px">
+  <div class="section-header">
+    <span class="section-num">↓</span>
+    <div class="section-info">
+      <h2>Installation</h2>
+      <p>
+        Drop the SDK into any webpage — no build step, no npm required.
+      </p>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="code-file">HTML snippet</span>
+      <span class="code-tag">Script Tag</span>
+    </div>
+    <pre class="code-content"><span class="cm">&lt;!-- 1. Include styles --&gt;</span>
+<span class="kw">&lt;link</span> rel=<span class="str">"stylesheet"</span>
+  href=<span class="str">"https://cdn.jsdelivr.net/npm/@btcnative/bnrp-sdk/dist/bnrp-sdk.css"</span><span class="kw">/&gt;</span>
+
+<span class="cm">&lt;!-- 2. Include script --&gt;</span>
+<span class="kw">&lt;script</span> src=<span class="str">"https://cdn.jsdelivr.net/npm/@btcnative/bnrp-sdk/dist/bnrp-sdk.js"</span><span class="kw">&gt;&lt;/script&gt;</span>
+
+<span class="cm">&lt;!-- 3. Mount components --&gt;</span>
+<span class="kw">&lt;div</span> id=<span class="str">"editor"</span><span class="kw">&gt;&lt;/div&gt;</span>
+<span class="kw">&lt;script&gt;</span>
+  <span class="kw">new</span> <span class="fn">BnrpProfileEditor</span>(<span class="str">'#editor'</span>, { name: <span class="str">'you.btc'</span> });
+<span class="kw">&lt;/script&gt;</span></pre>
+  </div>
+
+  <div class="code-block" style="margin-top: 16px">
+    <div class="code-block-header">
+      <span class="code-file">npm</span>
+      <span class="code-tag">Package Manager</span>
+    </div>
+    <pre class="code-content">npm install @btcnative/bnrp-sdk
+
+<span class="cm">// Then import:</span>
+<span class="kw">import</span> <span class="str">'@btcnative/bnrp-sdk/dist/bnrp-sdk.css'</span>;
+<span class="kw">import</span> <span class="str">'@btcnative/bnrp-sdk/dist/bnrp-sdk.js'</span>;
+
+<span class="cm">// Or bundle individually:</span>
+<span class="kw">import</span> { BnrpResolver } <span class="kw">from</span> <span class="str">'@btcnative/bnrp-sdk'</span>;</pre>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>
+    BNRP SDK v0.1.0 &mdash; by <a href="https://btcnative.xyz" target="_blank" rel="noopener">BTCNative</a>
+    &mdash; <a href="https://api.bnrp.name/v1/" target="_blank" rel="noopener">API Docs ↗</a>
+    &mdash; MIT License
+  </p>
+</footer>
+
+<!-- SDK -->
+<script src="../dist/bnrp-sdk.js"></script>
+
+<script>
+  // ---- Profile Editor Demo ----
+  const editor = new BnrpProfileEditor('#demo-editor', {
+    name: 'trump.btc',
+    autoLoad: true,
+    onSave: function(record) {
+      console.log('[BNRP Demo] Profile record:', record);
+    }
+  });
+
+  // ---- Subname Mint Form Demo ----
+  const mintForm = new BnrpSubnameMintForm('#demo-mint', {
+    parentName: 'monkes.btc',
+    showProfileFields: true,
+    onMint: function(subname, record) {
+      console.log('[BNRP Demo] Subname record:', subname, record);
+    }
+  });
+
+  // ---- Resolver Demo ----
+  var resolver = new BnrpResolver('#demo-resolver', {
+    name: 'trump.btc',
+    showAddresses: true,
+    showMessaging: true,
+  });
+
+  // Interactive resolve bar
+  var resolveInput = document.getElementById('demo-resolve-input');
+  var resolveBtn = document.getElementById('demo-resolve-btn');
+
+  resolveBtn.addEventListener('click', function() {
+    var name = resolveInput.value.trim();
+    if (!name) return;
+    resolver.resolve(name);
+  });
+
+  resolveInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      var name = resolveInput.value.trim();
+      if (!name) return;
+      resolver.resolve(name);
+    }
+  });
+</script>
+
+</body>
+</html>
