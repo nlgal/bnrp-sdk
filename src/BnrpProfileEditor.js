@@ -349,9 +349,9 @@
         const a = data.addresses || {};
 
         this._setField('#bnrp-pe-avatar', p.avatar);
-        this._setField('#bnrp-pe-bio', p.bio);
+        this._setField('#bnrp-pe-bio', p.bio || p.description);
         this._setField('#bnrp-pe-url', p.url);
-        this._setField('#bnrp-pe-twitter', p.twitter);
+        this._setField('#bnrp-pe-twitter', p.twitter || p['com.twitter']);
         this._setField('#bnrp-pe-btc', a.btc_taproot);
         this._setField('#bnrp-pe-eth', a.eth);
         this._setField('#bnrp-pe-xmtp', m.xmtp);
