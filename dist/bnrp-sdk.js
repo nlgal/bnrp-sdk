@@ -1,17 +1,4 @@
 /**
- * BNRP Component SDK — Bundled
- * @package @btcnative/bnrp-sdk
- * @version 0.1.0
- * @license MIT
- * @description Vanilla JS + CSS component SDK for Bitcoin Name Resolution Protocol (BNRP)
- * API: https://api.bnrp.name/v1/
- */
-/* globals window, document, fetch, navigator */
-'use strict';
-
-
-/* ===== BnrpProfileEditor.js ===== */
-/**
  * BnrpProfileEditor
  * A form component for editing a BNRP profile record.
  * Produces a JSON payload ready to inscribe on Bitcoin via Ordinals.
@@ -53,6 +40,7 @@
       btc_taproot: '',
       eth: '',
       xmtp: '',
+      agent_instructions: '',
     };
 
     this._render();
@@ -151,6 +139,21 @@
 
           <div class="bnrp-divider"></div>
 
+          <!-- Agent Instructions -->
+          <div class="bnrp-section">
+            <div class="bnrp-section-title">Agent Instructions</div>
+
+            <div class="bnrp-field">
+              <label class="bnrp-label" for="bnrp-pe-agent">Instructions for AI Agents</label>
+              <textarea class="bnrp-textarea" id="bnrp-pe-agent" rows="4"
+                maxlength="500" placeholder="What should AI agents know about paying or interacting with you?"></textarea>
+              <span class="bnrp-hint">Stored on-chain. Describes payment preferences, contact rules, or any context for AI agents resolving this name. Max 500 chars.</span>
+              <span class="bnrp-char-count" id="bnrp-pe-agent-count">0 / 500</span>
+            </div>
+          </div>
+
+          <div class="bnrp-divider"></div>
+
           <!-- Actions -->
           <div class="bnrp-actions">
             <button type="submit" class="bnrp-btn bnrp-btn-primary" id="bnrp-pe-save">
@@ -194,6 +197,8 @@
     const avatarInput = this.el.querySelector('#bnrp-pe-avatar');
     const bioInput = this.el.querySelector('#bnrp-pe-bio');
     const bioCount = this.el.querySelector('#bnrp-pe-bio-count');
+    const agentInput = this.el.querySelector('#bnrp-pe-agent');
+    const agentCount = this.el.querySelector('#bnrp-pe-agent-count');
     const copyBtn = this.el.querySelector('#bnrp-pe-copy');
 
     // Avatar preview
@@ -207,6 +212,14 @@
       bioCount.textContent = `${len} / ${BIO_MAX}`;
       bioCount.className = 'bnrp-char-count' +
         (len > BIO_MAX ? ' bnrp-over' : len > BIO_MAX * 0.8 ? ' bnrp-warn' : '');
+    });
+
+    // Agent instructions char count
+    agentInput.addEventListener('input', () => {
+      const len = agentInput.value.length;
+      agentCount.textContent = `${len} / 500`;
+      agentCount.className = 'bnrp-char-count' +
+        (len > 500 ? ' bnrp-over' : len > 400 ? ' bnrp-warn' : '');
     });
 
     // Form submit
@@ -264,6 +277,7 @@
       btc_taproot: this.el.querySelector('#bnrp-pe-btc').value.trim(),
       eth: this.el.querySelector('#bnrp-pe-eth').value.trim(),
       xmtp: this.el.querySelector('#bnrp-pe-xmtp').value.trim(),
+      agent_instructions: this.el.querySelector('#bnrp-pe-agent').value.trim(),
     };
   };
 
@@ -287,6 +301,8 @@
     const messaging = {};
     if (fields.xmtp) messaging.xmtp = fields.xmtp;
     if (Object.keys(messaging).length > 0) record.messaging = messaging;
+
+    if (fields.agent_instructions) record.agent_instructions = fields.agent_instructions;
 
     return record;
   };
@@ -339,8 +355,15 @@
         this._setField('#bnrp-pe-btc', a.btc_taproot);
         this._setField('#bnrp-pe-eth', a.eth);
         this._setField('#bnrp-pe-xmtp', m.xmtp);
+        this._setField('#bnrp-pe-agent', data.agent_instructions);
 
         if (p.avatar) this._updateAvatarPreview(p.avatar);
+
+        const agentInput = this.el.querySelector('#bnrp-pe-agent');
+        const agentCount = this.el.querySelector('#bnrp-pe-agent-count');
+        if (agentInput && agentInput.value) {
+          agentCount.textContent = `${agentInput.value.length} / 500`;
+        }
 
         const bioInput = this.el.querySelector('#bnrp-pe-bio');
         const bioCount = this.el.querySelector('#bnrp-pe-bio-count');
@@ -417,9 +440,6 @@
   global.BnrpProfileEditor = BnrpProfileEditor;
 
 }(typeof window !== 'undefined' ? window : this));
-
-
-/* ===== BnrpSubnameMintForm.js ===== */
 /**
  * BnrpSubnameMintForm
  * A form for issuing subnames under a parent BNRP name.
@@ -788,9 +808,6 @@
   global.BnrpSubnameMintForm = BnrpSubnameMintForm;
 
 }(typeof window !== 'undefined' ? window : this));
-
-
-/* ===== BnrpResolver.js ===== */
 /**
  * BnrpResolver
  * A lightweight display component that resolves and renders a BNRP name.
@@ -1097,7 +1114,3 @@
   global.BnrpResolver = BnrpResolver;
 
 }(typeof window !== 'undefined' ? window : this));
-
-
-/* ===== SDK Version Tag ===== */
-if (typeof window !== 'undefined') { window.BNRP_SDK_VERSION = '0.1.0'; }
