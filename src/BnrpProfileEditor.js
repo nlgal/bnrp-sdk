@@ -41,6 +41,9 @@
       eth: '',
       xmtp: '',
       agent_instructions: '',
+      payment_policy_require_approval: false,
+      payment_policy_min_sats: '',
+      payment_policy_max_sats_per_day: '',
     };
 
     this._render();
@@ -134,6 +137,35 @@
               <input class="bnrp-input bnrp-mono" id="bnrp-pe-xmtp" type="text"
                 placeholder="0x…" autocomplete="off" spellcheck="false" />
               <span class="bnrp-hint">XMTP inbox address for messaging</span>
+            </div>
+          </div>
+
+          <div class="bnrp-divider"></div>
+
+          <!-- Payment Policy -->
+          <div class="bnrp-section">
+            <div class="bnrp-section-title">Payment Policy</div>
+
+            <div class="bnrp-field">
+              <label class="bnrp-label bnrp-label--checkbox" for="bnrp-pe-require-approval">
+                <input type="checkbox" id="bnrp-pe-require-approval" class="bnrp-checkbox" />
+                Require XMTP approval before payment
+              </label>
+              <span class="bnrp-hint">Agents must message your XMTP inbox and receive a reply before sending funds.</span>
+            </div>
+
+            <div class="bnrp-field">
+              <label class="bnrp-label" for="bnrp-pe-min-sats">Minimum payment (sats)</label>
+              <input class="bnrp-input bnrp-mono" id="bnrp-pe-min-sats" type="number"
+                min="1" placeholder="e.g. 10000" autocomplete="off" />
+              <span class="bnrp-hint">Agents must not send below this amount.</span>
+            </div>
+
+            <div class="bnrp-field">
+              <label class="bnrp-label" for="bnrp-pe-max-sats-day">Maximum per day (sats)</label>
+              <input class="bnrp-input bnrp-mono" id="bnrp-pe-max-sats-day" type="number"
+                min="1" placeholder="e.g. 1000000" autocomplete="off" />
+              <span class="bnrp-hint">Daily spend cap for agent-initiated payments.</span>
             </div>
           </div>
 
@@ -278,6 +310,9 @@
       eth: this.el.querySelector('#bnrp-pe-eth').value.trim(),
       xmtp: this.el.querySelector('#bnrp-pe-xmtp').value.trim(),
       agent_instructions: this.el.querySelector('#bnrp-pe-agent').value.trim(),
+      payment_policy_require_approval: this.el.querySelector('#bnrp-pe-require-approval').checked,
+      payment_policy_min_sats: this.el.querySelector('#bnrp-pe-min-sats').value.trim(),
+      payment_policy_max_sats_per_day: this.el.querySelector('#bnrp-pe-max-sats-day').value.trim(),
     };
   };
 
@@ -303,6 +338,18 @@
     if (Object.keys(messaging).length > 0) record.messaging = messaging;
 
     if (fields.agent_instructions) record.agent_instructions = fields.agent_instructions;
+
+    const hasPolicy = fields.payment_policy_require_approval ||
+      fields.payment_policy_min_sats || fields.payment_policy_max_sats_per_day;
+    if (hasPolicy) {
+      record.payment_policy = {};
+      if (fields.payment_policy_require_approval) record.payment_policy.require_approval = true;
+      if (fields.payment_policy_require_approval) record.payment_policy.approval_channel = 'xmtp';
+      const minSats = parseInt(fields.payment_policy_min_sats, 10);
+      if (!isNaN(minSats) && minSats > 0) record.payment_policy.min_sats = minSats;
+      const maxSats = parseInt(fields.payment_policy_max_sats_per_day, 10);
+      if (!isNaN(maxSats) && maxSats > 0) record.payment_policy.max_sats_per_day = maxSats;
+    }
 
     return record;
   };
@@ -356,6 +403,14 @@
         this._setField('#bnrp-pe-eth', a.eth);
         this._setField('#bnrp-pe-xmtp', m.xmtp);
         this._setField('#bnrp-pe-agent', data.agent_instructions);
+
+        const pp = data.payment_policy || {};
+        if (pp.require_approval) {
+          const cb = this.el.querySelector('#bnrp-pe-require-approval');
+          if (cb) cb.checked = true;
+        }
+        if (pp.min_sats) this._setField('#bnrp-pe-min-sats', String(pp.min_sats));
+        if (pp.max_sats_per_day) this._setField('#bnrp-pe-max-sats-day', String(pp.max_sats_per_day));
 
         if (p.avatar) this._updateAvatarPreview(p.avatar);
 
